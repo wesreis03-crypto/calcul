@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALCUL</title>
+
+    <style>
+        select {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #475569;
+    background-color: #334155;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 10px;
+}
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #172554;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+       .calculadora {
+    background-color: #1e293b;
+    max-width: 420px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 30px;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+
+    border: 1px solid #334155;
+
+    transition: 0.3s;
+}
+
+       input {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+
+    border-radius: 12px;
+    border: 2px solid #334155;
+
+    background-color: #0f172a;
+    color: white;
+
+    font-size: 16px;
+    box-sizing: border-box;
+
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+}
+
+       button {
+    background-color: #22c55e;
+    color: #052e16;
+
+    padding: 15px 25px;
+    margin: 10px 5px;
+
+    border: none;
+    border-radius: 14px;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 5px 15px rgba(34, 197, 94, 0.25);
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+button:hover {
+    background-color: #4ade80;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+        #resultado {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+    
+    /* Botão de calcular lucro */
+.btn-calcular {
+    background-color: #22c55e;
+    color: #052e16;
+}
+
+/* Botão de mudar o tema */
+.btn-tema {
+    background-color: #3b82f6;
+    color: white;
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.25);
+}
+
+/* Botão de limpar histórico */
+.btn-limpar {
+    background-color: #ef4444;
+    color: white;
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.25);
+}
+
+/* Efeitos ao passar o mouse */
+.btn-tema:hover {
+    background-color: #60a5fa;
+}
+
+.btn-limpar:hover {
+    background-color: #f87171;
+}
+
+.btn-calcular {
+    display: block;
+    width: 100%;
+    margin: 15px 0;
+    box-sizing: border-box;
+}
+.historico {
+    background-color: #1e293b;
+    max-width: 420px;
+    margin: 25px auto;
+    padding: 30px;
+    border-radius: 24px;
+    border: 1px solid #334155;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.historico h2 {
+    color: #f8fafc;
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.historico li {
+    background-color: #334155;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 12px;
+    border-left: 4px solid #22c55e;
+    color: white;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.btn-limpar {
+    display: block;
+    width: 25%;
+    margin: 20px auto 0;
+    padding: 15px 15px;
+    font-size: 13px;
+    border-radius: 10px;
+}
+/* MODO CLARO DA PROFITCALC */
+
+body.modo-claro {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+body.modo-claro .calculadora,
+body.modo-claro .historico {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+body.modo-claro .historico h2 {
+    color: #0f172a;
+}
+
+body.modo-claro input,
+body.modo-claro select {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+body.modo-claro .historico li {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+body.modo-claro input:focus {
+    border-color: #2563eb;
+}
+
+body.modo-claro .btn-calcular {
+    background-color: #22c55e;
+    color: #052e16;
+}
+
+body.modo-claro .btn-tema {
+    background-color: #2563eb;
+    color: white;
+}
+
+body.modo-claro .btn-limpar {
+    background-color: #dc2626;
+    color: white;
+}
+/* AULA 10 - ADAPTACAO PARA CELULARES E TABLETS */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .calculadora {
+        width: 100%;
+        max-width: 100%;
+        padding: 20px;
+        margin: 20px auto;
+        box-sizing: border-box;
+    }
+
+    .historico {
+        width: 100%;
+        max-width: 100%;
+        padding: 20px;
+        margin: 20px auto;
+        box-sizing: border-box;
+    }
+
+    input {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    select {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .btn-calcular {
+        width: 100%;
+    }
+
+    .btn-tema {
+        max-width: 100%;
+    }
+
+    .btn-limpar {
+        width: auto;
+        min-width: 150px;
+        max-width: 100%;
+        margin: 20px auto 0;
+    }
+
+}</style>
+</head>
+
+<body
+
+    <h1>CALCUL</h1>
+    <p>Sua primeira ferramenta digital!</p>
+
+    <div class="calculadora">
+
+        <h2>Calculadora de Lucro</h2>
+        <label for="moeda">Escolha a moeda:</label>
+
+<select id="moeda">
+    <option value="BRL">Real Brasileiro (R$)</option>
+    <option value="USD">Dólar Americano ($)</option>
+    <option value="EUR">Euro (€)</option>
+</select>
+
+        <input type="number" id="venda" placeholder="Preço de venda" min="0" step="0.01">
+
+        <input type="number" id="custo" placeholder="Custo do produto" min="0" step="0.01">
+
+        <input type="number" id="frete" placeholder="Custo do frete" min="0" step="0.01">
+
+        <input type="number" id="taxa" placeholder="Taxa da plataforma (%)" min="0" max="100" step="0.01">
+
+        <br>
+
+<button class="btn-calcular" onclick="calcularLucro()">CALCULAR LUCRO</button>
+        <div id="resultado" aria-live="polite"></div>
+
+    </div>
+
+    <script>
+        function calcularLucro() {
+            const campos = ["venda", "custo", "frete", "taxa"];
+            const valores = campos.map(id => {
+                const texto = document.getElementById(id).value.trim();
+                return texto === "" ? NaN : Number(texto);
+            });
+
+            const resultado = document.getElementById("resultado");
+
+            if (valores.some(v => !Number.isFinite(v) || v < 0)) {
+                resultado.textContent = "Preencha todos os campos com valores válidos.";
+                return;
+            }
+
+            const [venda, custo, frete, taxa] = valores;
+
+            if (taxa > 100) {
+                resultado.textContent = "A taxa não pode ultrapassar 100%.";
+                return;
+            }
+
+            const valorTaxa = venda * taxa / 100;
+            const lucro = venda - custo - frete - valorTaxa;
+            const margem = venda > 0 ? lucro / venda * 100 : 0;
+
+          const moeda = document.getElementById("moeda").value;
+
+const idiomas = {
+    BRL: "pt-BR",
+    USD: "en-US",
+    EUR: "de-DE"
+};
+
+const lucroFormatado = new Intl.NumberFormat(idiomas[moeda], {
+    style: "currency",
+    currency: moeda
+}).format(lucro);
+
+resultado.innerHTML =
+    "Lucro: " + lucroFormatado +
+    "<br>Margem: " + margem.toFixed(2) + "%";
+
+salvarHistorico(lucroFormatado, margem);
+        }
+    
+    let modoEscuro = true;
+
+function mudarCor() {
+    const botao = document.getElementById("botaoTema");
+
+    if (modoEscuro) {
+        document.body.classList.add("modo-claro");
+
+        botao.textContent = "Ativar modo escuro";
+        modoEscuro = false;
+
+    } else {
+        document.body.classList.remove("modo-claro");
+
+        botao.textContent = "Ativar modo claro";
+        modoEscuro = true;
+    }
+}
+
+
+function salvarHistorico(lucro, margem) {
+    const historico = JSON.parse(
+        localStorage.getItem("historicoProfitCalc") || "[]"
+    );
+
+    historico.unshift({
+        lucro: lucro,
+        margem: margem.toFixed(2) + "%"
+    });
+
+    // Guardar somente os últimos 20 cálculos
+    if (historico.length > 20) {
+        historico.pop();
+    }
+
+    localStorage.setItem(
+        "historicoProfitCalc",
+        JSON.stringify(historico)
+    );
+
+    mostrarHistorico();
+}
+
+function mostrarHistorico() {
+    const lista = document.getElementById("listaHistorico");
+
+    if (!lista) return;
+
+    lista.innerHTML = "";
+
+    const historico = JSON.parse(
+        localStorage.getItem("historicoProfitCalc") || "[]"
+    );
+
+    historico.forEach(item => {
+        const linha = document.createElement("li");
+
+        linha.textContent =
+            "Lucro: " + item.lucro +
+            " | Margem: " + item.margem;
+
+        lista.appendChild(linha);
+    });
+}
+
+function limparHistorico() {
+    localStorage.removeItem("historicoProfitCalc");
+    mostrarHistorico();
+}
+
+document.addEventListener("DOMContentLoaded", mostrarHistorico);
+</script>  
+<button id="botaoTema" class="btn-tema" onclick="mudarCor()">Ativar modo claro</button><div class="historico">
+    <h2>Histórico de Cálculos</h2>
+
+    <ul id="listaHistorico"></ul>
+
+<<button class="btn-limpar" onclick="limparHistorico()">
+    Limpar Histórico
+</button>
+</div>
+</body>
+</html>
