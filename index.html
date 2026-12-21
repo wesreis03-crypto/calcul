@@ -273,16 +273,28 @@ body.modo-claro .btn-limpar {
 }</style>
 </head>
 
-<body
+<body>
 
     <h1>CALCUL</h1>
+    <div class="idiomas">
+    <button type="button" onclick="mudarIdioma('pt')">
+        Português
+    </button>
+
+    <button type="button" onclick="mudarIdioma('en')">
+        English
+    </button>
+
+    <button type="button" onclick="mudarIdioma('es')">
+        Español
+    </button>
+</div>
     <p>Sua primeira ferramenta digital!</p>
 
     <div class="calculadora">
 
-        <h2>Calculadora de Lucro</h2>
-        <label for="moeda">Escolha a moeda:</label>
-
+<h2 id="tituloCalculadora">Calculadora de Lucro</h2>
+<label id="textoMoeda" for="moeda">Escolha a moeda:</label>
 <select id="moeda">
     <option value="BRL">Real Brasileiro (R$)</option>
     <option value="USD">Dólar Americano ($)</option>
@@ -299,12 +311,68 @@ body.modo-claro .btn-limpar {
 
         <br>
 
-<button class="btn-calcular" onclick="calcularLucro()">CALCULAR LUCRO</button>
+<button id="botaoCalcular" class="btn-calcular" onclick="calcularLucro()">CALCULAR LUCRO</button>
         <div id="resultado" aria-live="polite"></div>
 
     </div>
 
-    <script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const idiomaSalvo = localStorage.getItem("idiomaCalcul") || "pt";
+    mudarIdioma(idiomaSalvo);
+});
+function mudarIdioma(idioma) {
+
+    const traducoes = {
+        pt: {
+            titulo: "Calculadora de Lucro",
+            venda: "Preço de venda",
+            custo: "Custo do produto",
+            frete: "Custo do frete",
+            taxa: "Taxa da plataforma (%)"
+        },
+
+        en: {
+            titulo: "Profit Calculator",
+            venda: "Selling Price",
+            custo: "Product Cost",
+            frete: "Shipping Cost",
+            taxa: "Platform Fee (%)"
+        },
+
+        es: {
+            titulo: "Calculadora de ganancias",
+            venda: "Precio de venta",
+            custo: "Costo del producto",
+            frete: "Costo de envío",
+            taxa: "Comisión de plataforma (%)"
+        }
+    };
+
+    const textos = traducoes[idioma];
+
+    if (!textos) return;
+    localStorage.setItem("idiomaCalcul", idioma);
+
+    document.getElementById("tituloCalculadora").textContent = textos.titulo;
+
+    document.getElementById("venda").placeholder = textos.venda;
+    document.getElementById("custo").placeholder = textos.custo;
+    document.getElementById("frete").placeholder = textos.frete;
+    document.getElementById("taxa").placeholder = textos.taxa;
+    document.getElementById("textoMoeda").textContent = {
+    pt: "Escolha a moeda:",
+    en: "Choose currency:",
+    es: "Elige la moneda:"
+}[idioma];
+    document.getElementById("botaoCalcular").textContent = {
+    pt: "CALCULAR LUCRO",
+    en: "CALCULATE PROFIT",
+    es: "CALCULAR GANANCIA"
+}[idioma];
+
+}
+
         function calcularLucro() {
             const campos = ["venda", "custo", "frete", "taxa"];
             const valores = campos.map(id => {
