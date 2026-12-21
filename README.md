@@ -1,0 +1,2 @@
+# calcul
+Smart Profit Calculator
