@@ -353,20 +353,15 @@ salvarHistorico(lucroFormatado, margem);
     let modoEscuro = true;
 
 function mudarCor() {
+    const modoClaroAtivo = document.body.classList.toggle("modo-claro");
+
+    localStorage.setItem("temaCalcul", modoClaroAtivo ? "claro" : "escuro");
+
     const botao = document.getElementById("botaoTema");
 
-    if (modoEscuro) {
-        document.body.classList.add("modo-claro");
-
-        botao.textContent = "Ativar modo escuro";
-        modoEscuro = false;
-
-    } else {
-        document.body.classList.remove("modo-claro");
-
-        botao.textContent = "Ativar modo claro";
-        modoEscuro = true;
-    }
+    botao.textContent = modoClaroAtivo
+        ? "Ativar modo escuro"
+        : "Ativar modo claro";
 }
 
 
@@ -421,7 +416,19 @@ function limparHistorico() {
 }
 
 document.addEventListener("DOMContentLoaded", mostrarHistorico);
-</script>  
+
+document.addEventListener("DOMContentLoaded", function() {
+    const temaSalvo = localStorage.getItem("temaCalcul");
+    const botao = document.getElementById("botaoTema");
+
+    if (temaSalvo === "claro") {
+        document.body.classList.add("modo-claro");
+        botao.textContent = "Ativar modo escuro";
+    } else {
+        document.body.classList.remove("modo-claro");
+        botao.textContent = "Ativar modo claro";
+    }
+});</script>  
 <button id="botaoTema" class="btn-tema" onclick="mudarCor()">Ativar modo claro</button><div class="historico">
     <h2>Histórico de Cálculos</h2>
 
