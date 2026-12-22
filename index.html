@@ -270,7 +270,32 @@ body.modo-claro .btn-limpar {
         margin: 20px auto 0;
     }
 
-}</style>
+}#botaoZerar {
+    background-color: #64748b;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+#botaoZerar:hover {
+    background-color: #475569;
+}
+/* Botões Zerar Cálculo e Modo Claro */
+
+#botaoZerar,
+#botaoTema {
+    width: 180px;
+    min-height: 48px;
+    padding: 12px 15px;
+    font-size: 13px;
+    border-radius: 12px;
+    box-sizing: border-box;
+    vertical-align: middle;
+    max-width: 100%;
+}
+</style>
 </head>
 
 <body>
@@ -315,6 +340,10 @@ body.modo-claro .btn-limpar {
         <div id="resultado" aria-live="polite"></div>
 
     </div>
+
+<button type="button" id="botaoZerar" onclick="zerarCalculo()">
+    ZERAR CÁLCULO
+</button>
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
@@ -371,52 +400,111 @@ function mudarIdioma(idioma) {
     es: "CALCULAR GANANCIA"
 }[idioma];
 
-}
-
-        function calcularLucro() {
-            const campos = ["venda", "custo", "frete", "taxa"];
-            const valores = campos.map(id => {
-                const texto = document.getElementById(id).value.trim();
-                return texto === "" ? NaN : Number(texto);
-            });
-
-            const resultado = document.getElementById("resultado");
-
-            if (valores.some(v => !Number.isFinite(v) || v < 0)) {
-                resultado.textContent = "Preencha todos os campos com valores válidos.";
-                return;
-            }
-
-            const [venda, custo, frete, taxa] = valores;
-
-            if (taxa > 100) {
-                resultado.textContent = "A taxa não pode ultrapassar 100%.";
-                return;
-            }
-
-            const valorTaxa = venda * taxa / 100;
-            const lucro = venda - custo - frete - valorTaxa;
-            const margem = venda > 0 ? lucro / venda * 100 : 0;
-
-          const moeda = document.getElementById("moeda").value;
-
-const idiomas = {
-    BRL: "pt-BR",
-    USD: "en-US",
-    EUR: "de-DE"
+const nomesMoedas = {
+    pt: [
+        "Real Brasileiro (R$)",
+        "Dólar Americano ($)",
+        "Euro (€)"
+    ],
+    en: [
+        "Brazilian Real (R$)",
+        "US Dollar ($)",
+        "Euro (€)"
+    ],
+    es: [
+        "Real brasileño (R$)",
+        "Dólar estadounidense ($)",
+        "Euro (€)"
+    ]
 };
 
-const lucroFormatado = new Intl.NumberFormat(idiomas[moeda], {
-    style: "currency",
-    currency: moeda
-}).format(lucro);
+const opcoesMoedas = document.getElementById("moeda").options;
 
-resultado.innerHTML =
-    "Lucro: " + lucroFormatado +
-    "<br>Margem: " + margem.toFixed(2) + "%";
+for (let i = 0; i < opcoesMoedas.length; i++) {
+    opcoesMoedas[i].textContent = nomesMoedas[idioma][i];
+    }
+document.getElementById("botaoLimpar").textContent = {
+    pt: "Limpar Histórico",
+    en: "Clear History",
+    es: "Borrar historial"
+}[idioma];
+document.getElementById("botaoZerar").textContent = {
+    pt: "Zerar Calculos",
+    en: "Clear Filds",
+    es: "Limpiar Campos"
+}[idioma];
 
-salvarHistorico(lucroFormatado, margem);
-        }
+mostrarHistorico();
+atualizarTextosExtras();
+}
+
+
+        function calcularLucro() {
+    const campos = ["venda", "custo", "frete", "taxa"];
+
+    const valores = campos.map(id => {
+        const texto = document.getElementById(id).value.trim();
+        return texto === "" ? NaN : Number(texto);
+    });
+
+    const resultado = document.getElementById("resultado");
+    const idioma = localStorage.getItem("idiomaCalcul") || "pt";
+
+    if (valores.some(v => !Number.isFinite(v) || v < 0)) {
+        const mensagens = {
+            pt: "Preencha todos os campos com valores válidos.",
+            en: "Please fill in all fields with valid values.",
+            es: "Complete todos los campos con valores válidos."
+        };
+
+        resultado.textContent = mensagens[idioma] || mensagens.pt;
+        return;
+    }
+
+    const [venda, custo, frete, taxa] = valores;
+
+    if (taxa > 100) {
+        const mensagensTaxa = {
+            pt: "A taxa não pode ultrapassar 100%.",
+            en: "The platform fee cannot exceed 100%.",
+            es: "La comisión de la plataforma no puede superar el 100%."
+        };
+
+        resultado.textContent = mensagensTaxa[idioma] || mensagensTaxa.pt;
+        return;
+    }
+
+    const valorTaxa = venda * taxa / 100;
+    const lucro = venda - custo - frete - valorTaxa;
+    const margem = venda > 0 ? lucro / venda * 100 : 0;
+
+    const moeda = document.getElementById("moeda").value;
+
+    const idiomas = {
+        BRL: "pt-BR",
+        USD: "en-US",
+        EUR: "de-DE"
+    };
+
+    const lucroFormatado = new Intl.NumberFormat(idiomas[moeda], {
+        style: "currency",
+        currency: moeda
+    }).format(lucro);
+
+    const textosResultado = {
+        pt: ["Lucro", "Margem"],
+        en: ["Profit", "Margin"],
+        es: ["Ganancia", "Margen"]
+    };
+
+    const textos = textosResultado[idioma] || textosResultado.pt;
+
+    resultado.innerHTML =
+        textos[0] + ": " + lucroFormatado +
+        "<br>" + textos[1] + ": " + margem.toFixed(2) + "%";
+
+    salvarHistorico(lucroFormatado, margem);
+}
     
     let modoEscuro = true;
 
@@ -430,6 +518,7 @@ function mudarCor() {
     botao.textContent = modoClaroAtivo
         ? "Ativar modo escuro"
         : "Ativar modo claro";
+atualizarTextosExtras();
 }
 
 
@@ -439,9 +528,17 @@ function salvarHistorico(lucro, margem) {
     );
 
     historico.unshift({
-        lucro: lucro,
-        margem: margem.toFixed(2) + "%"
-    });
+    lucro: lucro,
+    margem: margem.toFixed(2) + "%",
+    idioma: localStorage.getItem("idiomaCalcul") || "pt",
+
+    venda: document.getElementById("venda").value,
+    custo: document.getElementById("custo").value,
+    frete: document.getElementById("frete").value,
+    taxa: document.getElementById("taxa").value,
+    moeda: document.getElementById("moeda").value
+});
+
 
     // Guardar somente os últimos 20 cálculos
     if (historico.length > 20) {
@@ -470,14 +567,62 @@ function mostrarHistorico() {
     historico.forEach(item => {
         const linha = document.createElement("li");
 
-        linha.textContent =
-            "Lucro: " + item.lucro +
-            " | Margem: " + item.margem;
+const idiomaAtual = item.idioma || "pt";
 
-        lista.appendChild(linha);
+const traducoesHistorico = {
+    pt: ["Lucro", "Margem"],
+    en: ["Profit", "Margin"],
+    es: ["Ganancia", "Margen"]
+};
+
+const textos = traducoesHistorico[idiomaAtual] || traducoesHistorico.pt;
+
+linha.textContent =
+    textos[0] + ": " + item.lucro +
+    " | " + textos[1] + ": " + item.margem;
+
+        if (
+    item.venda !== undefined &&
+    item.custo !== undefined &&
+    item.frete !== undefined &&
+    item.taxa !== undefined &&
+    item.moeda !== undefined
+) {
+    linha.style.cursor = "pointer";
+
+    linha.addEventListener("click", function() {
+        recuperarCalculo(item);
+    });
+}
+lista.appendChild(linha);
     });
 }
 
+
+function recuperarCalculo(item) {
+
+    document.getElementById("venda").value = item.venda;
+    document.getElementById("custo").value = item.custo;
+    document.getElementById("frete").value = item.frete;
+    document.getElementById("taxa").value = item.taxa;
+    document.getElementById("moeda").value = item.moeda;
+
+    const idioma = localStorage.getItem("idiomaCalcul") || "pt";
+
+    const mensagens = {
+        pt: "Cálculo recuperado! Clique em Calcular Lucro.",
+        en: "Calculation restored! Click Calculate Profit.",
+        es: "¡Cálculo recuperado! Haz clic en Calcular ganancia."
+    };
+
+    document.getElementById("resultado").textContent =
+        mensagens[idioma] || mensagens.pt;
+
+    document.querySelector(".calculadora").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
 function limparHistorico() {
     localStorage.removeItem("historicoProfitCalc");
     mostrarHistorico();
@@ -496,13 +641,70 @@ document.addEventListener("DOMContentLoaded", function() {
         document.body.classList.remove("modo-claro");
         botao.textContent = "Ativar modo claro";
     }
-});</script>  
+});function atualizarTextosExtras() {
+    const idioma = localStorage.getItem("idiomaCalcul") || "pt";
+    const claro = document.body.classList.contains("modo-claro");
+
+    const traducoes = {
+        pt: {
+            descricao: "Sua primeira ferramenta digital!",
+            historico: "Histórico de Cálculos",
+            claro: "Ativar modo claro",
+            escuro: "Ativar modo escuro",
+            lucro: "Lucro",
+            margem: "Margem"
+        },
+        en: {
+            descricao: "Your first digital tool!",
+            historico: "Calculation History",
+            claro: "Enable light mode",
+            escuro: "Enable dark mode",
+            lucro: "Profit",
+            margem: "Margin"
+        },
+        es: {
+            descricao: "¡Tu primera herramienta digital!",
+            historico: "Historial de cálculos",
+            claro: "Activar modo claro",
+            escuro: "Activar modo oscuro",
+            lucro: "Ganancia",
+            margem: "Margen"
+        }
+    };
+
+    const t = traducoes[idioma] || traducoes.pt;
+
+    document.querySelector("h1 + .idiomas + p").textContent = t.descricao;
+    document.querySelector(".historico h2").textContent = t.historico;
+
+    document.getElementById("botaoTema").textContent =
+        claro ? t.escuro : t.claro;
+
+    const resultado = document.getElementById("resultado");
+
+    resultado.innerHTML = resultado.innerHTML
+        .replace(/^(Lucro|Profit|Ganancia):/, t.lucro + ":")
+        .replace(
+            /(<br\s*\/?>)\s*(Margem|Margin|Margen):/i,
+            "$1" + t.margem + ":"
+        );
+}
+document.addEventListener("DOMContentLoaded", atualizarTextosExtras);
+function zerarCalculo() {
+    document.getElementById("venda").value = "";
+    document.getElementById("custo").value = "";
+    document.getElementById("frete").value = "";
+    document.getElementById("taxa").value = "";
+
+    document.getElementById("resultado").textContent = "";
+}
+</script>  
 <button id="botaoTema" class="btn-tema" onclick="mudarCor()">Ativar modo claro</button><div class="historico">
     <h2>Histórico de Cálculos</h2>
 
     <ul id="listaHistorico"></ul>
 
-<<button class="btn-limpar" onclick="limparHistorico()">
+<button id="botaoLimpar" class="btn-limpar" onclick="limparHistorico()">
     Limpar Histórico
 </button>
 </div>
