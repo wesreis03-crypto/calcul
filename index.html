@@ -295,6 +295,48 @@ body.modo-claro .btn-limpar {
     vertical-align: middle;
     max-width: 100%;
 }
+/* Alternar entre as calculadoras */
+
+.calculadora.modo-preco > :not(.abas):not(#painelPreco) {
+    display: none;
+}
+
+.calculadora:not(.modo-preco) #painelPreco {
+    display: none;
+}
+
+.calculadora.modo-preco #painelPreco {
+    display: block;
+}
+.abas {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.abas button {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 8px;
+    background-color: #334155;
+    color: white;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.abas button.ativa {
+    background-color: #22c55e;
+    color: #052e16;
+}
+
+.abas button:not(.ativa):hover {
+    background-color: #475569;
+}
+
+body.modo-claro .abas button:not(.ativa) {
+    background-color: #475569;
+    color: white;
+}
 </style>
 </head>
 
@@ -318,6 +360,15 @@ body.modo-claro .btn-limpar {
 
     <div class="calculadora">
 
+<div class="abas">
+    <button type="button" id="abaLucro" onclick="mostrarAba('lucro')">
+        Calcular lucro
+    </button>
+
+    <button type="button" id="abaPreco" onclick="mostrarAba('preco')">
+        Preço ideal
+    </button>
+</div>
 <h2 id="tituloCalculadora">Calculadora de Lucro</h2>
 <label id="textoMoeda" for="moeda">Escolha a moeda:</label>
 <select id="moeda">
@@ -338,6 +389,43 @@ body.modo-claro .btn-limpar {
 
 <button id="botaoCalcular" class="btn-calcular" onclick="calcularLucro()">CALCULAR LUCRO</button>
         <div id="resultado" aria-live="polite"></div>
+        <div id="painelPreco" hidden>
+
+<h2 id="tituloPrecoIdeal">Calculadora de Preço Ideal</h2>
+<label id="textoMoedaIdeal" for="moedaIdeal">Escolha a moeda:</label>
+<select id="moedaIdeal">
+    <option value="BRL">Real Brasileiro (R$)</option>
+    <option value="USD">Dólar Americano ($)</option>
+    <option value="EUR">Euro (€)</option>
+</select>
+    
+
+    <input type="number" id="custoIdeal"
+        placeholder="Custo do produto"
+        min="0" step="0.01">
+
+    <input type="number" id="freteIdeal"
+        placeholder="Custo do frete"
+        min="0" step="0.01">
+
+    <input type="number" id="taxaIdeal"
+        placeholder="Taxa da plataforma (%)"
+        min="0" max="100" step="0.01">
+
+    <input type="number" id="margemIdeal"
+        placeholder="Margem desejada (%)"
+        min="0" max="100" step="0.01">
+
+    <button type="button" id="botaoPrecoIdeal"
+        class="btn-calcular"
+        onclick="calcularPrecoIdeal()">
+    CALCULAR PREÇO IDEAL
+</button>
+
+
+    <div id="resultadoIdeal" aria-live="polite"></div>
+
+</div>
 
     </div>
 
@@ -399,6 +487,11 @@ function mudarIdioma(idioma) {
     en: "CALCULATE PROFIT",
     es: "CALCULAR GANANCIA"
 }[idioma];
+document.getElementById("botaoPrecoIdeal").textContent = {
+    pt: "Calcular preço ideal",
+    en: "Calculate ideal price",
+    es: "Calcular precio ideal"
+}[idioma];
 
 const nomesMoedas = {
     pt: [
@@ -434,6 +527,88 @@ document.getElementById("botaoZerar").textContent = {
     es: "Limpiar Campos"
 }[idioma];
 
+document.getElementById("abaLucro").textContent = {
+    pt: "Calcular lucro",
+    en: "Calculate profit",
+    es: "Calcular ganancia"
+}[idioma];
+
+document.getElementById("abaPreco").textContent = {
+    pt: "Preço ideal",
+    en: "Ideal price",
+    es: "Precio ideal"
+}[idioma];
+document.getElementById("tituloPrecoIdeal").textContent = {
+    pt: "Calculadora de Preço Ideal",
+    en: "Ideal Price Calculator",
+    es: "Calculadora de precio ideal"
+}[idioma];
+const camposPrecoIdeal = {
+    pt: {
+        custo: "Custo do produto",
+        frete: "Custo do frete",
+        taxa: "Taxa da plataforma (%)",
+        margem: "Margem desejada (%)"
+    },
+
+    en: {
+        custo: "Product Cost",
+        frete: "Shipping Cost",
+        taxa: "Platform Fee (%)",
+        margem: "Desired Profit Margin (%)"
+    },
+
+    es: {
+        custo: "Costo del producto",
+        frete: "Costo de envío",
+        taxa: "Comisión de plataforma (%)",
+        margem: "Margen de ganancia deseado (%)"
+    }
+};
+
+const camposTraduzidos =
+    camposPrecoIdeal[idioma] || camposPrecoIdeal.pt;
+
+document.getElementById("custoIdeal").placeholder =
+    camposTraduzidos.custo;
+
+document.getElementById("freteIdeal").placeholder =
+    camposTraduzidos.frete;
+
+document.getElementById("taxaIdeal").placeholder =
+    camposTraduzidos.taxa;
+
+document.getElementById("margemIdeal").placeholder =
+    camposTraduzidos.margem;
+
+document.getElementById("textoMoedaIdeal").textContent = {
+    pt: "Escolha a moeda:",
+    en: "Choose currency:",
+    es: "Elige la moneda:"
+}[idioma];
+const moedasIdeal = {
+    pt: [
+        "Real Brasileiro (R$)",
+        "Dólar Americano ($)",
+        "Euro (€)"
+    ],
+    en: [
+        "Brazilian Real (R$)",
+        "US Dollar ($)",
+        "Euro (€)"
+    ],
+    es: [
+        "Real brasileño (R$)",
+        "Dólar estadounidense ($)",
+        "Euro (€)"
+    ]
+};
+
+const opcoesIdeal = document.getElementById("moedaIdeal").options;
+
+for (let i = 0; i < opcoesIdeal.length; i++) {
+    opcoesIdeal[i].textContent = moedasIdeal[idioma][i];
+}
 mostrarHistorico();
 atualizarTextosExtras();
 }
@@ -478,8 +653,7 @@ atualizarTextosExtras();
     const lucro = venda - custo - frete - valorTaxa;
     const margem = venda > 0 ? lucro / venda * 100 : 0;
 
-    const moeda = document.getElementById("moeda").value;
-
+const moeda = document.getElementById("moeda").value;
     const idiomas = {
         BRL: "pt-BR",
         USD: "en-US",
@@ -691,13 +865,128 @@ document.addEventListener("DOMContentLoaded", function() {
 }
 document.addEventListener("DOMContentLoaded", atualizarTextosExtras);
 function zerarCalculo() {
-    document.getElementById("venda").value = "";
-    document.getElementById("custo").value = "";
-    document.getElementById("frete").value = "";
-    document.getElementById("taxa").value = "";
+    const abaAtual = localStorage.getItem("abaCalcul") || "lucro";
 
-    document.getElementById("resultado").textContent = "";
+    if (abaAtual === "preco") {
+        document.getElementById("custoIdeal").value = "";
+        document.getElementById("freteIdeal").value = "";
+        document.getElementById("taxaIdeal").value = "";
+        document.getElementById("margemIdeal").value = "";
+
+        document.getElementById("resultadoIdeal").textContent = "";
+    } else {
+        document.getElementById("venda").value = "";
+        document.getElementById("custo").value = "";
+        document.getElementById("frete").value = "";
+        document.getElementById("taxa").value = "";
+
+        document.getElementById("resultado").textContent = "";
+    }
 }
+
+function mostrarAba(aba) {
+    const calculadora = document.querySelector(".calculadora");
+    const painelPreco = document.getElementById("painelPreco");
+
+    if (aba === "preco") {
+        calculadora.classList.add("modo-preco");
+        painelPreco.hidden = false;
+    } else {
+        calculadora.classList.remove("modo-preco");
+        painelPreco.hidden = true;
+    }
+
+    document.getElementById("abaLucro").classList.toggle(
+    "ativa", aba !== "preco"
+);
+
+document.getElementById("abaPreco").classList.toggle(
+    "ativa", aba === "preco"
+);
+localStorage.setItem("abaCalcul", aba);
+}
+
+function calcularPrecoIdeal() {
+
+    const campos = [
+        "custoIdeal",
+        "freteIdeal",
+        "taxaIdeal",
+        "margemIdeal"
+    ];
+
+    const valores = campos.map(id => {
+        const texto = document.getElementById(id).value.trim();
+        return texto === "" ? NaN : Number(texto);
+    });
+
+    const resultado = document.getElementById("resultadoIdeal");
+
+    if (valores.some(v => !Number.isFinite(v) || v < 0)) {
+const idiomaErro = localStorage.getItem("idiomaCalcul") || "pt";
+
+const mensagensErro = {
+    pt: "Preencha todos os campos corretamente.",
+    en: "Please fill in all fields correctly.",
+    es: "Complete todos los campos correctamente."
+};
+
+resultado.textContent =
+    mensagensErro[idiomaErro] || mensagensErro.pt;
+            return;
+    }
+
+    const [custo, frete, taxa, margem] = valores;
+
+    if (taxa + margem >= 100) {
+       const idiomaErro = localStorage.getItem("idiomaCalcul") || "pt";
+
+const mensagensMargem = {
+    pt: "A soma da taxa e da margem deve ser menor que 100%.",
+    en: "The sum of the platform fee and desired margin must be below 100%.",
+    es: "La suma de la comisión y el margen deseado debe ser inferior al 100%."
+};
+
+resultado.textContent =
+    mensagensMargem[idiomaErro] || mensagensMargem.pt;
+
+        return;
+    }
+
+    const precoIdeal =
+        (custo + frete) / (1 - taxa / 100 - margem / 100);
+
+const moeda = document.getElementById("moedaIdeal").value;
+    const idiomasMoeda = {
+        BRL: "pt-BR",
+        USD: "en-US",
+        EUR: "de-DE"
+    };
+
+    const precoFormatado = new Intl.NumberFormat(
+        idiomasMoeda[moeda],
+        {
+            style: "currency",
+            currency: moeda
+        }
+    ).format(precoIdeal);
+
+const idiomaAtual = localStorage.getItem("idiomaCalcul") || "pt";
+
+const textosPrecoIdeal = {
+    pt: "Preço ideal de venda",
+    en: "Ideal selling price",
+    es: "Precio ideal de venta"
+};
+
+const texto = textosPrecoIdeal[idiomaAtual] || textosPrecoIdeal.pt;
+
+resultado.textContent = texto + ": " + precoFormatado;
+}
+document.addEventListener("DOMContentLoaded", function() {
+    const abaSalva = localStorage.getItem("abaCalcul") || "lucro";
+    mostrarAba(abaSalva);
+});
 </script>  
 <button id="botaoTema" class="btn-tema" onclick="mudarCor()">Ativar modo claro</button><div class="historico">
     <h2>Histórico de Cálculos</h2>
