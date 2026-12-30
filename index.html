@@ -2,6 +2,13 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <head>
+    <meta charset="UTF-8">
+
+    <!-- Aqui ficará a metatag que você copiou do Google -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALCUL</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CALCUL</title>
 
@@ -751,16 +758,31 @@ const traducoesHistorico = {
 
 const textos = traducoesHistorico[idiomaAtual] || traducoesHistorico.pt;
 
-linha.textContent =
-    textos[0] + ": " + item.lucro +
-    " | " + textos[1] + ": " + item.margem;
+if (item.tipo === "preco") {
+    const nomes = {
+        pt: "Preço ideal",
+        en: "Ideal price",
+        es: "Precio ideal"
+    };
+
+    linha.textContent =
+        (nomes[idiomaAtual] || nomes.pt) + ": " + item.preco;
+} else {
+    linha.textContent =
+        textos[0] + ": " + item.lucro +
+        " | " + textos[1] + ": " + item.margem;
+}
 
         if (
-    item.venda !== undefined &&
     item.custo !== undefined &&
     item.frete !== undefined &&
     item.taxa !== undefined &&
-    item.moeda !== undefined
+    item.moeda !== undefined &&
+    (
+        item.tipo === "preco"
+            ? item.margemDesejada !== undefined
+            : item.venda !== undefined
+    )
 ) {
     linha.style.cursor = "pointer";
 
@@ -774,29 +796,35 @@ lista.appendChild(linha);
 
 
 function recuperarCalculo(item) {
+    if (item.tipo === "preco") {
+        mostrarAba("preco");
 
-    document.getElementById("venda").value = item.venda;
-    document.getElementById("custo").value = item.custo;
-    document.getElementById("frete").value = item.frete;
-    document.getElementById("taxa").value = item.taxa;
-    document.getElementById("moeda").value = item.moeda;
+        document.getElementById("custoIdeal").value = item.custo;
+        document.getElementById("freteIdeal").value = item.frete;
+        document.getElementById("taxaIdeal").value = item.taxa;
+        document.getElementById("margemIdeal").value = item.margemDesejada;
+        document.getElementById("moedaIdeal").value = item.moeda;
 
-    const idioma = localStorage.getItem("idiomaCalcul") || "pt";
+        document.getElementById("resultadoIdeal").textContent = "";
 
-    const mensagens = {
-        pt: "Cálculo recuperado! Clique em Calcular Lucro.",
-        en: "Calculation restored! Click Calculate Profit.",
-        es: "¡Cálculo recuperado! Haz clic en Calcular ganancia."
-    };
+    } else {
+        mostrarAba("lucro");
 
-    document.getElementById("resultado").textContent =
-        mensagens[idioma] || mensagens.pt;
+        document.getElementById("venda").value = item.venda;
+        document.getElementById("custo").value = item.custo;
+        document.getElementById("frete").value = item.frete;
+        document.getElementById("taxa").value = item.taxa;
+        document.getElementById("moeda").value = item.moeda;
+
+        document.getElementById("resultado").textContent = "";
+    }
 
     document.querySelector(".calculadora").scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
 }
+
 function limparHistorico() {
     localStorage.removeItem("historicoProfitCalc");
     mostrarHistorico();
@@ -982,6 +1010,32 @@ const textosPrecoIdeal = {
 const texto = textosPrecoIdeal[idiomaAtual] || textosPrecoIdeal.pt;
 
 resultado.textContent = texto + ": " + precoFormatado;
+const historico = JSON.parse(
+    localStorage.getItem("historicoProfitCalc") || "[]"
+);
+
+historico.unshift({
+    tipo: "preco",
+    preco: precoFormatado,
+    idioma: idiomaAtual,
+    moeda: moeda,
+    custo: document.getElementById("custoIdeal").value,
+    frete: document.getElementById("freteIdeal").value,
+    taxa: document.getElementById("taxaIdeal").value,
+    margemDesejada: document.getElementById("margemIdeal").value
+});
+
+if (historico.length > 20) {
+    historico.length = 20;
+}
+
+localStorage.setItem(
+    "historicoProfitCalc",
+    JSON.stringify(historico)
+);
+
+mostrarHistorico();
+
 }
 document.addEventListener("DOMContentLoaded", function() {
     const abaSalva = localStorage.getItem("abaCalcul") || "lucro";
